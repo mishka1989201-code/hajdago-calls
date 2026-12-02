@@ -4,6 +4,9 @@ Friends predict each other's city challenges in [HajdaGo](https://hajdago.app), 
 
 Built for the Solana **Perps and Prediction Markets** hackathon (Dec 2-8, 2026). **Devnet only, test tokens, no real money.**
 
+- Live app (devnet): https://hajdago-calls.vercel.app
+- Demo video: https://youtu.be/srPUOZTxY4U
+
 ## How it works
 
 1. A HajdaGo user sets a weekly challenge, e.g. "3 new stamps by Sunday".
