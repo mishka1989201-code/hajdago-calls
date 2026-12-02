@@ -23,11 +23,32 @@ Built for the Solana **Perps and Prediction Markets** hackathon (Dec 2-8, 2026).
 
 Instructions:
 
-- `create_market(market_id, challenge_id, question, deadline, oracle)`: PDA `["market", creator, market_id]`
+- `create_market(market_id, challenge_id, question, target, deadline, oracle)`: PDA `["market", creator, market_id]`. `challenge_id` is the HajdaGo friend code of the person taking the challenge; `target` is how many new stamps they need between creation (`start`) and `deadline`
 - `open_position`: PDA `["position", market, user]`, sent with the first stake
 - `buy_position(side, amount)`: stake lamports on YES (`true`) or NO (`false`) before the deadline
 - `resolve(outcome)`: only the market's oracle key; `1` YES, `0` NO after the deadline, `2` VOID at any time
 - `claim`: parimutuel payout, winners split the whole pool pro rata; if nobody backed the winning side, or the market is void, stakes are refunded
+
+## Oracle
+
+[`oracle/supabase/functions/calls-oracle`](oracle/supabase/functions/calls-oracle) is a Supabase Edge Function next to the HajdaGo database.
+
+- `GET ?market=<address>` returns the market and how many new verified stamps the user has so far (a count, never places).
+- `POST {"market": "<address>"}` after the deadline counts the stamps and sends `resolve(1)` if `count >= target`, else `resolve(0)`, signed by the oracle key.
+- Read-only on HajdaGo data: `profiles.code` to `user_id`, then `user_data.passport.stamps`. Stamps count when their time falls between `start` and `deadline`.
+- Secrets: `ORACLE_SECRET_KEY` (devnet keypair as a JSON array, never in git), optional `SOLANA_RPC_URL`. Oracle public key: `8FQsd8bGpcGKJ8N44ZYfruyv8nGQce1FcP6SKzCArgGe`.
+
+## Web app
+
+[`app/`](app) is a Vite + React page with Solana wallet-adapter (Solflare, Phantom and other Wallet Standard wallets on devnet). Create a call, share the link, call YES or NO, ask the oracle to settle, claim.
+
+```
+cd app
+npm ci
+cp .env.example .env.local   # set VITE_ORACLE_URL
+npm run dev
+npm test
+```
 
 ## Why Solana
 
@@ -40,9 +61,13 @@ Everything in this repository. HajdaGo itself (walks, city passport with stamps,
 ## Run the tests
 
 ```
-cargo test
+cargo test              # program (payout logic)
+cd app && npm test      # client encoding, decoding, payout
 ```
 
 ## Limits
+
+Anyone who knows a friend code can create a call on it; friend codes are only shared between friends, which is fine for a devnet experiment. A production version would let the challenged user approve the call from the app.
+
 
 Devnet and test tokens only. Real-money markets need a licence in Poland, so the next step is points-based markets and a legal check before any mainnet version.

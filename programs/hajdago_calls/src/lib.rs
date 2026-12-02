@@ -10,7 +10,7 @@
 use anchor_lang::prelude::*;
 use anchor_lang::system_program;
 
-declare_id!("11111111111111111111111111111111");
+declare_id!("2GNT3poAdiDQazRT7XrTCw6sPPPCPvY8nBRu9MEWP46i");
 
 pub const MAX_QUESTION_LEN: usize = 120;
 pub const MAX_CHALLENGE_ID_LEN: usize = 36;
@@ -20,15 +20,18 @@ pub mod hajdago_calls {
     use super::*;
 
     /// Creates a YES/NO market for one challenge.
+    /// `challenge_id` is the HajdaGo user id whose stamps decide the market.
     /// `oracle` is the HajdaGo key allowed to resolve it.
     pub fn create_market(
         ctx: Context<CreateMarket>,
         market_id: u64,
         challenge_id: String,
         question: String,
+        target: u16,
         deadline: i64,
         oracle: Pubkey,
     ) -> Result<()> {
+        require!(target > 0, CallsError::ZeroTarget);
         require!(question.len() <= MAX_QUESTION_LEN, CallsError::QuestionTooLong);
         require!(
             challenge_id.len() <= MAX_CHALLENGE_ID_LEN,
@@ -43,6 +46,8 @@ pub mod hajdago_calls {
         market.market_id = market_id;
         market.challenge_id = challenge_id;
         market.question = question;
+        market.target = target;
+        market.start = now;
         market.deadline = deadline;
         market.yes_pool = 0;
         market.no_pool = 0;
@@ -284,6 +289,10 @@ pub struct Market {
     pub challenge_id: String,
     #[max_len(MAX_QUESTION_LEN)]
     pub question: String,
+    /// New verified HajdaGo stamps needed between `start` and `deadline` for YES.
+    pub target: u16,
+    /// Unix time the market was created; stamps before it do not count.
+    pub start: i64,
     pub deadline: i64,
     pub yes_pool: u64,
     pub no_pool: u64,
@@ -364,6 +373,8 @@ pub enum CallsError {
     AlreadyClaimed,
     #[msg("Nothing to claim")]
     NothingToClaim,
+    #[msg("Target must be at least one stamp")]
+    ZeroTarget,
     #[msg("Arithmetic overflow")]
     Overflow,
 }
