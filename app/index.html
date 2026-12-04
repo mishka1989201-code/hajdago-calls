@@ -4,6 +4,15 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="HajdaGo Calls: friends call YES or NO on a city challenge. Solana devnet hackathon experiment." />
+    <meta name="theme-color" content="#08080F" />
+    <script>
+      try {
+        var t = localStorage.getItem("calls-theme");
+        document.documentElement.dataset.theme = t === "light" ? "light" : "dark";
+      } catch (e) {
+        document.documentElement.dataset.theme = "dark";
+      }
+    </script>
     <title>HajdaGo Calls</title>
   </head>
   <body>

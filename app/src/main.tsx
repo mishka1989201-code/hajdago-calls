@@ -9,6 +9,9 @@ import { WalletModalProvider } from '@solana/wallet-adapter-react-ui'
 import '@solana/wallet-adapter-react-ui/styles.css'
 import './style.css'
 import { App } from './App'
+import { applyA11y } from './ui/a11y'
+
+applyA11y()
 
 const endpoint = (import.meta.env.VITE_RPC_URL as string | undefined) || clusterApiUrl('devnet')
 
